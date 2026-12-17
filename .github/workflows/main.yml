@@ -1,0 +1,78 @@
+name: Build 3Q
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Make Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\3Q.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          New-Item -ItemType Directory -Force out, manual | Out-Null
+          Copy-Item installer\Output\3Q-Setup.exe out\
+          Copy-Item -Recurse build\ThreeQ_artefacts\Release\VST3\3Q.vst3 manual\
+          Copy-Item installer\manual\Install-3Q.bat manual\
+          Compress-Archive -Path manual\* -DestinationPath "out\3Q-Windows-Backup-Install.zip"
+
+      - name: Upload Windows files
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3Q-for-Windows
+          path: out/
+
+      - name: Make Mac installer
+        if: runner.os == 'macOS'
+        run: |
+          set -e
+          A=build/ThreeQ_artefacts/Release
+          mkdir -p pkg/vst3 pkg/au pkg/app out manual
+          cp -R "$A/VST3/3Q.vst3" pkg/vst3/
+          cp -R "$A/AU/3Q.component" pkg/au/
+          cp -R "$A/Standalone/3Q.app" pkg/app/
+          codesign --force --deep -s - pkg/vst3/3Q.vst3 pkg/au/3Q.component pkg/app/3Q.app
+          make_pkg () {
+            pkgbuild --analyze --root "pkg/$1" "$1.plist"
+            plutil -replace 0.BundleIsRelocatable -bool NO "$1.plist"
+            pkgbuild --root "pkg/$1" --component-plist "$1.plist" --identifier "$3" --version 1.0.0 \
+                     --install-location "$2" "3Q-$1.pkg"
+          }
+          make_pkg vst3 "/Library/Audio/Plug-Ins/VST3"       com.threeq.eq.vst3
+          make_pkg au   "/Library/Audio/Plug-Ins/Components" com.threeq.eq.au
+          make_pkg app  "/Applications"                      com.threeq.eq.app
+          productbuild --distribution installer/mac/distribution.xml --resources installer/mac \
+                       --package-path . out/3Q-Installer.pkg
+          cp -R pkg/vst3/3Q.vst3 pkg/au/3Q.component manual/
+          cp "installer/manual/Install 3Q.command" manual/
+          chmod +x "manual/Install 3Q.command"
+          ditto -c -k --keepParent manual "out/3Q-Mac-Backup-Install.zip"
+
+      - name: Upload Mac files
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3Q-for-Mac
+          path: out/
