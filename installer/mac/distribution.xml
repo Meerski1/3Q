@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>3Q EQ</title>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <background file="background.png" mime-type="image/png" alignment="bottomleft" scaling="none"/>
+    <background-darkAqua file="background.png" mime-type="image/png" alignment="bottomleft" scaling="none"/>
+    <options customize="allow" require-scripts="false" hostArchitectures="x86_64,arm64"/>
+    <domains enable_localSystem="true"/>
+
+    <choices-outline>
+        <line choice="vst3"/>
+        <line choice="au"/>
+        <line choice="app"/>
+    </choices-outline>
+
+    <choice id="vst3" title="3Q plugin for FL Studio (VST3)"
+            description="Installs 3Q.vst3 into /Library/Audio/Plug-Ins/VST3 so FL Studio, Ableton and others can find it.">
+        <pkg-ref id="com.threeq.eq.vst3"/>
+    </choice>
+    <choice id="au" title="3Q plugin for Logic &amp; GarageBand (AU)"
+            description="Installs 3Q.component into /Library/Audio/Plug-Ins/Components.">
+        <pkg-ref id="com.threeq.eq.au"/>
+    </choice>
+    <choice id="app" title="3Q app"
+            description="Installs the 3Q app into Applications so you can use 3Q on its own.">
+        <pkg-ref id="com.threeq.eq.app"/>
+    </choice>
+
+    <pkg-ref id="com.threeq.eq.vst3" version="1.0.0" onConclusion="none">3Q-vst3.pkg</pkg-ref>
+    <pkg-ref id="com.threeq.eq.au" version="1.0.0" onConclusion="none">3Q-au.pkg</pkg-ref>
+    <pkg-ref id="com.threeq.eq.app" version="1.0.0" onConclusion="none">3Q-app.pkg</pkg-ref>
+</installer-gui-script>

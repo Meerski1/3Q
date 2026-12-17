@@ -1,0 +1,17 @@
+3Q is installed! Meer!
+
+To use it in FL Studio:
+
+1. Open FL Studio.
+2. Go to Options > Manage plugins.
+3. Click "Find installed plugins" (Start scan).
+4. Find 3Q in the list and click the star to make it a favourite.
+5. Open the Mixer, click an empty slot on any track, and choose 3Q.
+
+Tips:
+- Double-click the graph to add a band, drag it to move it, scroll to change its width.
+- Presets (top right) has 48 presets, including 808 & sub cuts and high-end cuts.
+- Customize (top right) has colour themes, RGB colours, picture/GIF/video
+  backgrounds and the glass see-through slider.
+- The 3D EQ and 3D Audio tabs let you spin the EQ around and move your sound
+  around your head on headphones.
